@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ab-calc</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ab-calc</h1>
+  <p class="lede">People stop A/B tests when the number looks good. This shows how uncertain the number still is.</p>
+</header>
+
+<main>
+  <div class="tabs" role="tablist" aria-label="Calculator">
+    <button type="button" role="tab" id="tab-result" aria-controls="panel-result" aria-selected="true">Result</button>
+    <button type="button" role="tab" id="tab-size" aria-controls="panel-size" aria-selected="false" tabindex="-1">Sample size</button>
+  </div>
+
+  <section role="tabpanel" id="panel-result" aria-labelledby="tab-result">
+    <div class="inputs">
+      <fieldset class="arm a">
+        <legend>A (control)</legend>
+        <label for="a-n">Visitors</label>
+        <input type="number" id="a-n" min="1" step="1" value="1000">
+        <label for="a-c">Conversions</label>
+        <input type="number" id="a-c" min="0" step="1" value="100">
+      </fieldset>
+      <fieldset class="arm b">
+        <legend>B (variant)</legend>
+        <label for="b-n">Visitors</label>
+        <input type="number" id="b-n" min="1" step="1" value="1000">
+        <label for="b-c">Conversions</label>
+        <input type="number" id="b-c" min="0" step="1" value="130">
+      </fieldset>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div id="output">
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+      <table class="results">
+        <tbody>
+          <tr><th scope="row">Conversion rate A</th><td id="rate-a"></td></tr>
+          <tr><th scope="row">Conversion rate B</th><td id="rate-b"></td></tr>
+          <tr><th scope="row">Relative lift of B over A</th><td id="lift"></td></tr>
+          <tr><th scope="row">Difference (B minus A), 95% CI</th><td id="ci"></td></tr>
+          <tr><th scope="row">p-value, two-sided z-test</th><td id="pval"></td></tr>
+          <tr><th scope="row">Probability B beats A (Bayesian)</th><td id="pbeat"></td></tr>
+        </tbody>
+      </table>
+      <figure>
+        <svg id="plot" viewBox="0 0 640 260" role="img" aria-labelledby="plot-title"></svg>
+        <figcaption id="plot-title">Posterior density of each conversion rate (flat prior). Where the curves overlap, the data cannot separate A from B.</figcaption>
+      </figure>
+      <p class="note">The z-test uses a pooled standard error. The Bayesian figure is 20,000 draws from Beta(1 + conversions, 1 + misses) for each arm, with a fixed seed so it does not jitter.</p>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-size" aria-labelledby="tab-size" hidden>
+    <div class="inputs single">
+      <fieldset>
+        <legend>Plan a test</legend>
+        <label for="s-base">Baseline conversion rate (%)</label>
+        <input type="number" id="s-base" min="0.01" max="99" step="any" value="10">
+        <label for="s-mde">Minimum detectable relative lift (%)</label>
+        <input type="number" id="s-mde" min="0.01" step="any" value="10">
+        <label for="s-alpha">Significance level (alpha)</label>
+        <select id="s-alpha">
+          <option value="0.10">0.10</option>
+          <option value="0.05" selected>0.05</option>
+          <option value="0.01">0.01</option>
+        </select>
+        <label for="s-power">Power</label>
+        <select id="s-power">
+          <option value="0.8" selected>0.80</option>
+          <option value="0.9">0.90</option>
+          <option value="0.95">0.95</option>
+        </select>
+        <label for="s-daily">Daily visitors, both variants combined (optional)</label>
+        <input type="number" id="s-daily" min="1" step="1" placeholder="e.g. 2000">
+      </fieldset>
+    </div>
+    <p id="size-error" class="error" role="alert" hidden></p>
+    <table class="results" id="size-out">
+      <tbody>
+        <tr><th scope="row">Visitors per variant</th><td id="n-per"></td></tr>
+        <tr><th scope="row">Total visitors</th><td id="n-total"></td></tr>
+        <tr><th scope="row">Days needed</th><td id="n-days"></td></tr>
+      </tbody>
+    </table>
+    <p class="note">Two-sided test, equal split between A and B. Decide the sample size before you start, then wait for it.</p>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
